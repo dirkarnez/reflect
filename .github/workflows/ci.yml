@@ -1,17 +1,23 @@
 name: CI
 
+# on:
+#   push:
+#     branches: [main, ci]
+#   pull_request:
+#     branches: [main]
+#   workflow_dispatch:
+
 on:
   push:
-    branches: [main, ci]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
+    # Sequence of patterns matched against refs/tags
+    tags:
+      - '*' # Push events to matching v*, i.e. v1.0, v20.15.10
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -62,18 +68,36 @@ jobs:
           CC: gcc-16
           CXX: g++-16
         run: >
-          cmake -S . -B build
+          cmake -S . -B cmake-build
           -G Ninja
           -DCMAKE_BUILD_TYPE=Release
           -DREFLECT_BUILD_EXAMPLES=ON
           -DREFLECT_BUILD_TESTS=ON
           -DREFLECT_ENABLE_POSTGRESQL=ON
+          -DCMAKE_INSTALL_PREFIX="cmake-build/cmake-installation"
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build cmake-build --config Release --parallel
 
       - name: Test
-        run: ctest --test-dir build --build-config Release --output-on-failure
+        run: ctest --test-dir cmake-build --build-config Release --output-on-failure
+
+      - name: Install
+        run: cmake --install cmake-build
+
+      - name: Archive Release
+        uses: thedoctor0/zip-release@master
+        with:
+          type: 'zip'
+          directory: "${{ github.event.repository.name }}/cmake-build/cmake-installation"
+          filename: "${{ github.event.repository.name }}-${{ github.ref_name }}-linux.zip"
+        
+      - name: Release prebuilt
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: "${{ github.event.repository.name }}/cmake-build/cmake-installation/${{ github.event.repository.name }}-${{ github.ref_name }}-linux.zip"
+          allowUpdates: true
+          token: ${{ secrets.GITHUB_TOKEN }}
 
   test-windows-gcc16:
     name: Windows GCC 16 UCRT64
@@ -113,7 +137,7 @@ jobs:
       - name: Configure
         shell: msys2 {0}
         run: >
-          cmake -S . -B build
+          cmake -S . -B cmake-build
           -G Ninja
           -DCMAKE_BUILD_TYPE=Release
           -DREFLECT_BUILD_EXAMPLES=ON
@@ -121,14 +145,32 @@ jobs:
           -DREFLECT_ENABLE_POSTGRESQL=ON
           -DCMAKE_C_COMPILER=gcc
           -DCMAKE_CXX_COMPILER=g++
+          -DCMAKE_INSTALL_PREFIX="cmake-build/cmake-installation"
 
       - name: Build
         shell: msys2 {0}
-        run: cmake --build build --config Release --parallel
+        run: cmake --build cmake-build --config Release --parallel
 
       - name: Test
         shell: msys2 {0}
-        run: ctest --test-dir build --build-config Release --output-on-failure
+        run: ctest --test-dir cmake-build --build-config Release --output-on-failure
+
+      - name: Install
+        run: cmake --install cmake-build
+
+      - name: Archive Release
+        uses: thedoctor0/zip-release@master
+        with:
+          type: 'zip'
+          directory: "${{ github.event.repository.name }}/cmake-build/cmake-installation"
+          filename: "${{ github.event.repository.name }}-${{ github.ref_name }}-windows.zip"
+        
+      - name: Release prebuilt
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: "${{ github.event.repository.name }}/cmake-build/cmake-installation/${{ github.event.repository.name }}-${{ github.ref_name }}-windows.zip"
+          allowUpdates: true
+          token: ${{ secrets.GITHUB_TOKEN }}
 
   test-macos-gcc16:
     name: macOS GCC 16
@@ -158,17 +200,35 @@ jobs:
           CXX: g++-16
         run: |
           LIBPQ_PREFIX="$(brew --prefix libpq)"
-          cmake -S . -B build \
+          cmake -S . -B cmake-build \
             -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DREFLECT_BUILD_EXAMPLES=ON \
             -DREFLECT_BUILD_TESTS=ON \
             -DREFLECT_ENABLE_POSTGRESQL=ON \
             -DPostgreSQL_INCLUDE_DIR="$LIBPQ_PREFIX/include" \
-            -DPostgreSQL_LIBRARY="$LIBPQ_PREFIX/lib/libpq.dylib"
+            -DPostgreSQL_LIBRARY="$LIBPQ_PREFIX/lib/libpq.dylib" \
+            -DCMAKE_INSTALL_PREFIX="cmake-build/cmake-installation"
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build cmake-build --config Release --parallel
 
       - name: Test
-        run: ctest --test-dir build --build-config Release --output-on-failure
+        run: ctest --test-dir cmake-build --build-config Release --output-on-failure
+
+      - name: Install
+        run: cmake --install cmake-build
+
+      - name: Archive Release
+        uses: thedoctor0/zip-release@master
+        with:
+          type: 'zip'
+          directory: "${{ github.event.repository.name }}/cmake-build/cmake-installation"
+          filename: "${{ github.event.repository.name }}-${{ github.ref_name }}-macos.zip"
+        
+      - name: Release prebuilt
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: "${{ github.event.repository.name }}/cmake-build/cmake-installation/${{ github.event.repository.name }}-${{ github.ref_name }}-macos.zip"
+          allowUpdates: true
+          token: ${{ secrets.GITHUB_TOKEN }}
