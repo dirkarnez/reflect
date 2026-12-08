@@ -89,13 +89,13 @@ jobs:
         uses: thedoctor0/zip-release@master
         with:
           type: 'zip'
-          directory: "${{ github.event.repository.name }}/cmake-build/cmake-installation"
+          directory: "cmake-build/cmake-installation"
           filename: "${{ github.event.repository.name }}-${{ github.ref_name }}-linux.zip"
         
       - name: Release prebuilt
         uses: ncipollo/release-action@v1
         with:
-          artifacts: "${{ github.event.repository.name }}/cmake-build/cmake-installation/${{ github.event.repository.name }}-${{ github.ref_name }}-linux.zip"
+          artifacts: "cmake-build/cmake-installation/${{ github.event.repository.name }}-${{ github.ref_name }}-linux.zip"
           allowUpdates: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -162,13 +162,13 @@ jobs:
         uses: thedoctor0/zip-release@master
         with:
           type: 'zip'
-          directory: "${{ github.event.repository.name }}/cmake-build/cmake-installation"
+          directory: "cmake-build/cmake-installation"
           filename: "${{ github.event.repository.name }}-${{ github.ref_name }}-windows.zip"
         
       - name: Release prebuilt
         uses: ncipollo/release-action@v1
         with:
-          artifacts: "${{ github.event.repository.name }}/cmake-build/cmake-installation/${{ github.event.repository.name }}-${{ github.ref_name }}-windows.zip"
+          artifacts: "cmake-build/cmake-installation/${{ github.event.repository.name }}-${{ github.ref_name }}-windows.zip"
           allowUpdates: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -223,12 +223,12 @@ jobs:
         uses: thedoctor0/zip-release@master
         with:
           type: 'zip'
-          directory: "${{ github.event.repository.name }}/cmake-build/cmake-installation"
+          directory: "cmake-build/cmake-installation"
           filename: "${{ github.event.repository.name }}-${{ github.ref_name }}-macos.zip"
         
       - name: Release prebuilt
         uses: ncipollo/release-action@v1
         with:
-          artifacts: "${{ github.event.repository.name }}/cmake-build/cmake-installation/${{ github.event.repository.name }}-${{ github.ref_name }}-macos.zip"
+          artifacts: "cmake-build/cmake-installation/${{ github.event.repository.name }}-${{ github.ref_name }}-macos.zip"
           allowUpdates: true
           token: ${{ secrets.GITHUB_TOKEN }}
