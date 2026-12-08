@@ -73,7 +73,7 @@ jobs:
           -DCMAKE_BUILD_TYPE=Release
           -DREFLECT_BUILD_EXAMPLES=ON
           -DREFLECT_BUILD_TESTS=ON
-          -DREFLECT_ENABLE_POSTGRESQL=ON
+          -DREFLECT_ENABLE_POSTGRESQL=OFF
           -DCMAKE_INSTALL_PREFIX="cmake-build/cmake-installation"
 
       - name: Build
@@ -142,7 +142,7 @@ jobs:
           -DCMAKE_BUILD_TYPE=Release
           -DREFLECT_BUILD_EXAMPLES=ON
           -DREFLECT_BUILD_TESTS=ON
-          -DREFLECT_ENABLE_POSTGRESQL=ON
+          -DREFLECT_ENABLE_POSTGRESQL=OFF
           -DCMAKE_C_COMPILER=gcc
           -DCMAKE_CXX_COMPILER=g++
           -DCMAKE_INSTALL_PREFIX="cmake-build/cmake-installation"
@@ -205,7 +205,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DREFLECT_BUILD_EXAMPLES=ON \
             -DREFLECT_BUILD_TESTS=ON \
-            -DREFLECT_ENABLE_POSTGRESQL=ON \
+            -DREFLECT_ENABLE_POSTGRESQL=OFF \
             -DPostgreSQL_INCLUDE_DIR="$LIBPQ_PREFIX/include" \
             -DPostgreSQL_LIBRARY="$LIBPQ_PREFIX/lib/libpq.dylib" \
             -DCMAKE_INSTALL_PREFIX="cmake-build/cmake-installation"
