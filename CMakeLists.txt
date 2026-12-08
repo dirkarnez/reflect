@@ -57,6 +57,53 @@ endif()
 add_library(${PROJECT_NAME} STATIC)
 add_library(reflect::reflect ALIAS ${PROJECT_NAME})
 
+
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
+# Install public headers
+install(
+    DIRECTORY include/
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+)
+
+install(
+    TARGETS ${PROJECT_NAME}
+    EXPORT reflectTargets
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+    INCLUDES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+)
+
+install(
+    EXPORT reflectTargets
+    FILE reflectTargets.cmake
+    NAMESPACE reflect::
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/reflect"
+)
+
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/reflectConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/reflectConfig.cmake"
+    INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/reflect"
+)
+
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/reflectConfigVersion.cmake"
+    VERSION 1.0.0
+    COMPATIBILITY SameMajorVersion
+)
+
+install(
+    FILES
+        "${CMAKE_CURRENT_BINARY_DIR}/reflectConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/reflectConfigVersion.cmake"
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/reflect"
+)
+
+
+
 target_sources(${PROJECT_NAME} PRIVATE ${cpp_sources})
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_26)
 target_include_directories(${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
